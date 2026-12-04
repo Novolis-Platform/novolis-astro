@@ -6,7 +6,7 @@
 #:property PackAsTool=false
 #:property Nullable=enable
 #:property ImplicitUsings=enable
-#:property TargetFramework=net10.0
+#:property TargetFramework=net11.0
 
 #pragma warning disable NOV2201 // File-based generator keeps its private schema beside the transformation.
 

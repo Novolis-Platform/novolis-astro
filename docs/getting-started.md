@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 11 SDK
 - GitHub Packages credentials for `Novolis.*` restores when consuming published packages
 
 ## Local build
