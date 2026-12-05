@@ -36,36 +36,49 @@ public static class RoleAssigner
     IReadOnlyDictionary<string, SystemProfile> profiles)
   {
     var systems = catalog.All.ToList();
-    var roles = new Dictionary<string, SystemRole>(StringComparer.OrdinalIgnoreCase);
+    var roles = CreateBaselineRoles(systems);
+    var inhabited = SelectInhabited(systems, profiles);
+    AssignRole(roles, inhabited, SystemRole.Inhabited);
+    var industrialPool = SelectIndustrial(systems, roles, profiles);
+    AssignRole(roles, industrialPool, SystemRole.Industrial);
+    EnsureIndustrialFallback(roles, industrialPool, inhabited);
+    AssignRole(roles, SelectMining(systems, roles, profiles), SystemRole.Mining);
+    AssignRole(roles, SelectTransit(systems, roles, profiles, graph), SystemRole.Transit);
+    return roles;
+  }
 
-    foreach (var s in systems)
-    {
-      roles[s.Id.Value] = SystemRole.Waypoint;
-    }
-
+  private static Dictionary<string, SystemRole> CreateBaselineRoles(IReadOnlyList<StarSystem> systems)
+  {
+    var roles = systems.ToDictionary(s => s.Id.Value, _ => SystemRole.Waypoint, StringComparer.OrdinalIgnoreCase);
     roles["sol"] = SystemRole.Capital;
+    return roles;
+  }
 
-    var inhabited = systems
-      .Where(s => !s.Id.Value.Equals("sol", StringComparison.OrdinalIgnoreCase))
-      .Where(s =>
-      {
-        var p = profiles[s.Id.Value].Potential;
-        return p.Agriculture >= AgricultureThreshold;
-      })
+  private static void AssignRole(Dictionary<string, SystemRole> roles, IEnumerable<StarSystem> systems, SystemRole role)
+  {
+    foreach (var system in systems)
+      roles[system.Id.Value] = role;
+  }
+
+  private static List<StarSystem> SelectInhabited(
+    IReadOnlyList<StarSystem> systems,
+    IReadOnlyDictionary<string, SystemProfile> profiles) =>
+    systems
+      .Where(s => !IsSol(s))
+      .Where(s => profiles[s.Id.Value].Potential.Agriculture >= AgricultureThreshold)
       .OrderByDescending(s => profiles[s.Id.Value].Potential.Agriculture)
       .ThenBy(s => s.Id.Value, StringComparer.Ordinal)
       .Take(TargetInhabited)
       .ToList();
 
-    foreach (var s in inhabited)
-    {
-      roles[s.Id.Value] = SystemRole.Inhabited;
-    }
-
-    var industrialPool = systems
+  private static List<StarSystem> SelectIndustrial(
+    IReadOnlyList<StarSystem> systems,
+    IReadOnlyDictionary<string, SystemRole> roles,
+    IReadOnlyDictionary<string, SystemProfile> profiles) =>
+    systems
       .Where(s => roles[s.Id.Value] is SystemRole.Inhabited or SystemRole.Capital
         || profiles[s.Id.Value].Potential.Agriculture > 0)
-      .Where(s => !s.Id.Value.Equals("sol", StringComparison.OrdinalIgnoreCase))
+      .Where(s => !IsSol(s))
       .Where(s => profiles[s.Id.Value].Potential.Industry >= IndustryThreshold)
       .Where(s => profiles[s.Id.Value].Potential.Agriculture > 0)
       .OrderByDescending(s => profiles[s.Id.Value].Potential.Industry)
@@ -73,17 +86,20 @@ public static class RoleAssigner
       .Take(TargetIndustrial)
       .ToList();
 
-    foreach (var s in industrialPool)
-    {
-      roles[s.Id.Value] = SystemRole.Industrial;
-    }
-
-    if (!industrialPool.Any() && inhabited.Count > 0)
-    {
+  private static void EnsureIndustrialFallback(
+    Dictionary<string, SystemRole> roles,
+    IReadOnlyList<StarSystem> industrialPool,
+    IReadOnlyList<StarSystem> inhabited)
+  {
+    if (industrialPool.Count == 0 && inhabited.Count > 0)
       roles[inhabited[0].Id.Value] = SystemRole.Industrial;
-    }
+  }
 
-    var mining = systems
+  private static List<StarSystem> SelectMining(
+    IReadOnlyList<StarSystem> systems,
+    IReadOnlyDictionary<string, SystemRole> roles,
+    IReadOnlyDictionary<string, SystemProfile> profiles) =>
+    systems
       .Where(s => roles[s.Id.Value] is SystemRole.Waypoint or SystemRole.Transit)
       .Where(s => profiles[s.Id.Value].Potential.Mining >= MiningThreshold)
       .OrderByDescending(s => profiles[s.Id.Value].Potential.Mining)
@@ -92,37 +108,38 @@ public static class RoleAssigner
       .Take(TargetMining)
       .ToList();
 
-    foreach (var s in mining)
-    {
-      roles[s.Id.Value] = SystemRole.Mining;
-    }
-
+  private static List<StarSystem> SelectTransit(
+    IReadOnlyList<StarSystem> systems,
+    IReadOnlyDictionary<string, SystemRole> roles,
+    IReadOnlyDictionary<string, SystemProfile> profiles,
+    RouteGraph graph)
+  {
     var degree = systems.ToDictionary(
       s => s.Id.Value,
       s => graph.Adjacency.TryGetValue(s.Id.Value, out var edges) ? edges.Count : 0,
       StringComparer.OrdinalIgnoreCase);
 
-    var transit = systems
+    return systems
       .Where(s => roles[s.Id.Value] == SystemRole.Waypoint)
-      .Select(s =>
-      {
-        var deg = degree[s.Id.Value];
-        var industry = profiles[s.Id.Value].Potential.Industry;
-        var score = industry * 100.0 + deg * 2.0;
-        return (System: s, Score: score);
-      })
+      .Select(s => (System: s, Score: TransitScore(profiles, degree, s)))
       .OrderByDescending(x => x.Score)
       .ThenBy(x => x.System.Id.Value, StringComparer.Ordinal)
       .Take(TargetTransit)
+      .Select(x => x.System)
       .ToList();
-
-    foreach (var t in transit)
-    {
-      roles[t.System.Id.Value] = SystemRole.Transit;
-    }
-
-    return roles;
   }
+
+  private static double TransitScore(
+    IReadOnlyDictionary<string, SystemProfile> profiles,
+    IReadOnlyDictionary<string, int> degree,
+    StarSystem system)
+  {
+    var industry = profiles[system.Id.Value].Potential.Industry;
+    return industry * 100.0 + degree[system.Id.Value] * 2.0;
+  }
+
+  private static bool IsSol(StarSystem system) =>
+    system.Id.Value.Equals("sol", StringComparison.OrdinalIgnoreCase);
 
   /// <summary>Compact role census string (C/I/Ind/M/T/W counts).</summary>
   public static string Summarize(IReadOnlyDictionary<string, SystemRole> roles)

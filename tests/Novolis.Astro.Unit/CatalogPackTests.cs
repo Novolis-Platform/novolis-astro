@@ -12,7 +12,7 @@ public sealed class CatalogPackTests
     public async Task NearSol100_Has_Sol_And_Count()
     {
         await Assert.That(CatalogPacks.NearSol100.Count).IsEqualTo(100);
-        var catalog = CatalogPacks.ToCatalog(CatalogPacks.NearSol100);
+        var catalog = CatalogPackAccess.ToCatalog(CatalogPacks.NearSol100);
         await Assert.That(catalog.TryGet("sol", out _)).IsTrue();
         await Assert.That(catalog.All[0].Id.Value).IsEqualTo("sol");
     }

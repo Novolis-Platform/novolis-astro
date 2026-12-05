@@ -18,8 +18,8 @@ public sealed class CatalogPackEnrichmentTests
     {
         foreach (var pack in Enum.GetValues<CatalogPackId>())
         {
-            var entries = CatalogPacks.GetEntries(pack);
-            var provenance = CatalogPacks.GetProvenance(pack);
+            var entries = CatalogPackAccess.GetEntries(pack);
+            var provenance = CatalogPackAccess.GetProvenance(pack);
             var sol = entries.Single(entry => entry.SourceId == provenance.SolSourceId);
 
             await Assert.That(entries).Count().IsEqualTo(provenance.RecordCount);
@@ -60,7 +60,7 @@ public sealed class CatalogPackEnrichmentTests
     {
         foreach (var pack in Enum.GetValues<CatalogPackId>())
         {
-            using var stream = CatalogPacks.OpenNdjson(pack);
+            using var stream = CatalogPackAccess.OpenNdjson(pack);
             using var reader = new StreamReader(stream);
             var entries = new List<CelestialCatalogEntry>();
             while (await reader.ReadLineAsync() is { } line)
@@ -70,7 +70,7 @@ public sealed class CatalogPackEnrichmentTests
                 entries.Add(entry!);
             }
 
-            var generated = CatalogPacks.GetEntries(pack);
+            var generated = CatalogPackAccess.GetEntries(pack);
             await Assert.That(entries).Count().IsEqualTo(generated.Count);
             await Assert.That(entries[0].Id).IsEqualTo(generated[0].Id);
             await Assert.That(entries[0].SolRelativeCartesian)

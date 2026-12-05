@@ -33,18 +33,7 @@ public static class HygCsvImporter
         if (headerLine is null)
             yield break;
 
-        var headers = SplitCsv(headerLine);
-        var idIdx = IndexOf(headers, "id", "starid", "hip");
-        var nameIdx = IndexOf(headers, "name", "proper", "gl");
-        var xIdx = IndexOf(headers, "x", "xly", "x_pc");
-        var yIdx = IndexOf(headers, "y", "yly", "y_pc");
-        var zIdx = IndexOf(headers, "z", "zly", "z_pc");
-        var spectIdx = IndexOf(headers, "spect", "spectral", "sp_type");
-        var lumIdx = IndexOf(headers, "lum", "luminosity", "lum_solar");
-        var absmagIdx = IndexOf(headers, "absmag", "abs_mag", "absolute_magnitude");
-        var teffIdx = IndexOf(headers, "teff", "teff_k", "effective_temperature");
-        if (idIdx < 0 || xIdx < 0 || yIdx < 0 || zIdx < 0)
-            throw new InvalidOperationException("CSV must include id and x,y,z columns.");
+        var map = HygCsvColumnMap.Parse(SplitCsv(headerLine));
 
         string? line;
         while ((line = reader.ReadLine()) is not null)
@@ -52,71 +41,9 @@ public static class HygCsvImporter
             if (string.IsNullOrWhiteSpace(line))
                 continue;
             var cols = SplitCsv(line);
-            if (cols.Count <= Math.Max(Math.Max(idIdx, xIdx), Math.Max(yIdx, zIdx)))
-                continue;
-
-            var id = cols[idIdx].Trim();
-            if (string.IsNullOrEmpty(id))
-                continue;
-            if (!TryParse(cols[xIdx], out var x) || !TryParse(cols[yIdx], out var y) || !TryParse(cols[zIdx], out var z))
-                continue;
-
-            var name = nameIdx >= 0 && nameIdx < cols.Count && !string.IsNullOrWhiteSpace(cols[nameIdx])
-                ? cols[nameIdx].Trim()
-                : id;
-
-            string? spect = null;
-            if (spectIdx >= 0 && spectIdx < cols.Count && !string.IsNullOrWhiteSpace(cols[spectIdx]))
-                spect = cols[spectIdx].Trim();
-
-            double? lum = null;
-            if (lumIdx >= 0 && lumIdx < cols.Count && TryParse(cols[lumIdx], out var lumVal) && lumVal > 0)
-                lum = lumVal;
-
-            double? absMag = null;
-            if (absmagIdx >= 0 && absmagIdx < cols.Count && TryParse(cols[absmagIdx], out var absVal))
-                absMag = absVal;
-
-            double? teff = null;
-            if (teffIdx >= 0 && teffIdx < cols.Count && TryParse(cols[teffIdx], out var teffVal) && teffVal > 0)
-                teff = teffVal;
-
-            var spectralClass = ParseSpectralClass(spect);
-            yield return new StarSystem(
-                id,
-                name,
-                new StarCoords(x, y, z),
-                spectralClass,
-                luminositySolar: lum,
-                effectiveTemperatureK: teff,
-                spectralDesignation: spect,
-                absoluteMagnitude: absMag);
+            if (HygCsvRowParser.TryParseSystem(cols, map, out var system))
+                yield return system;
         }
-    }
-
-    static SpectralClass ParseSpectralClass(string? spect)
-    {
-        if (string.IsNullOrWhiteSpace(spect))
-            return SpectralClass.Unknown;
-
-        var text = spect.Trim().ToUpperInvariant();
-        if (text.Contains("WD", StringComparison.Ordinal) || text.StartsWith('D'))
-            return SpectralClass.WD;
-
-        return text[0] switch
-        {
-            'O' => SpectralClass.O,
-            'B' => SpectralClass.B,
-            'A' => SpectralClass.A,
-            'F' => SpectralClass.F,
-            'G' => SpectralClass.G,
-            'K' => SpectralClass.K,
-            'M' => SpectralClass.M,
-            'L' => SpectralClass.L,
-            'T' => SpectralClass.T,
-            'Y' => SpectralClass.Y,
-            _ => SpectralClass.Unknown
-        };
     }
 
     static bool TryParse(string s, out double value) =>

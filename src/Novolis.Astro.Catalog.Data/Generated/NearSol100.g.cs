@@ -17,7 +17,7 @@ public static partial class CatalogPacks
     public static CatalogPackProvenance NearSol100Provenance { get; } = new("NearSol100", "data/nearsol-100.json", "Johnston near-Sol (ly); vendored from nearsol-100.json", CelestialCartesianFrame.Galactic, "sol", 100, true);
 
     /// <summary>Generated compatibility pack for NearSol100.</summary>
-    public static IReadOnlyList<StarSystem> NearSol100 { get; } = ToCatalog(NearSol100Entries).All;
+    public static IReadOnlyList<StarSystem> NearSol100 { get; } = CatalogPackAccess.ToCatalog(NearSol100Entries).All;
 
     static CelestialCatalogEntry[] CreateNearSol100Entries()
     {

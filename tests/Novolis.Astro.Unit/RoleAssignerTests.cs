@@ -13,7 +13,7 @@ public sealed class RoleAssignerTests
     [Test]
     public async Task Assign_NearSol100_Produces_Expected_Census()
     {
-        var catalog = CatalogPacks.ToCatalog(CatalogPacks.NearSol100);
+        var catalog = CatalogPackAccess.ToCatalog(CatalogPacks.NearSol100);
         var graph = RouteGraph.Build(catalog.All, maxRangeLy: 12, RangeBandCostModel.CreatePrototypeCompatible());
         var gen = new SystemProfileGenerator();
         var profiles = catalog.All.ToDictionary(

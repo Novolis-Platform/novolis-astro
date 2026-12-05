@@ -17,7 +17,7 @@ public static partial class CatalogPacks
     public static CatalogPackProvenance HygLocal1901Provenance { get; } = new("HygLocal1901", "data/hyg-local.json", "HYG-style local slice; source XYZ converted pc to ly from hyg-local.json", CelestialCartesianFrame.EquatorialJ2000, "0", 1901, true);
 
     /// <summary>Generated compatibility pack for HygLocal1901.</summary>
-    public static IReadOnlyList<StarSystem> HygLocal1901 { get; } = ToCatalog(HygLocal1901Entries).All;
+    public static IReadOnlyList<StarSystem> HygLocal1901 { get; } = CatalogPackAccess.ToCatalog(HygLocal1901Entries).All;
 
     static CelestialCatalogEntry[] CreateHygLocal1901Entries()
     {

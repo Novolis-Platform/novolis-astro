@@ -94,7 +94,7 @@ public sealed class SystemProfileGeneratorTests
     public async Task NearSol100_Smoke_Counts_Are_Stable()
     {
         var gen = new SystemProfileGenerator();
-        var catalog = CatalogPacks.ToCatalog(CatalogPacks.NearSol100);
+        var catalog = CatalogPackAccess.ToCatalog(CatalogPacks.NearSol100);
         var profiles = catalog.All
             .Select(s => gen.Generate(s, CampaignSeed))
             .ToList();

@@ -35,25 +35,35 @@ public static class StarSystemHabitabilityExtensions
         if (zone is null && !excluded)
             reasons.Add("Habitable zone unavailable (Teff/L outside Kopparapu domain or missing)");
 
+        var score = BlendHabitabilityScore(
+            system,
+            p,
+            zone,
+            reasons,
+            excluded,
+            out var tier);
+        return new HabitabilityRating(score, tier, excluded, zone, reasons);
+    }
+
+    static double BlendHabitabilityScore(
+        StarSystem system,
+        StellarParameterResolver.ResolvedStellarParameters p,
+        HabitableZone? zone,
+        List<string> reasons,
+        bool excluded,
+        out HabitabilityTier tier)
+    {
         var stellar = ScoreStellarClass(p, reasons);
         var geometry = ScoreHzGeometry(zone, p, reasons);
         var evolution = ScoreEvolutionaryState(p);
         var activity = ScoreActivityProxy(p, zone, reasons);
         var confidence = ScoreDataConfidence(system, p);
-
-        var score =
-            stellar * 0.30 +
-            geometry * 0.30 +
-            evolution * 0.15 +
-            activity * 0.15 +
-            confidence * 0.10;
-
+        var score = stellar * 0.30 + geometry * 0.30 + evolution * 0.15 + activity * 0.15 + confidence * 0.10;
         if (excluded)
             score = Math.Min(score, 25.0);
-
         score = Math.Clamp(score, 0, 100);
-        var tier = DetermineTier(score, excluded);
-        return new HabitabilityRating(score, tier, excluded, zone, reasons);
+        tier = DetermineTier(score, excluded);
+        return score;
     }
 
     static bool IsExcluded(StellarParameterResolver.ResolvedStellarParameters p, List<string> reasons)
@@ -144,22 +154,8 @@ public static class StarSystemHabitabilityExtensions
         if (zone is null)
             return 20.0;
 
-        var score = 50.0;
-        var width = zone.WidthAu;
-        var mid = zone.MidAu;
-
-        if (width >= 0.5) score += 25;
-        else if (width >= 0.2) score += 10;
-        else score -= 10;
-
-        // Earth-like orbital scales favored (conservative Sol mid ≈ 1.3 AU).
-        if (mid is >= 0.7 and <= 1.5) score += 20;
-        else if (mid is >= 0.5 and <= 2.0) score += 10;
-        else if (mid < 0.1) score -= 25;
-        else if (mid < 0.25) score -= 15;
-        else if (mid > 5.0) score -= 10;
-
-        if (p.SpectralClass == SpectralClass.M && mid < 0.2)
+        var score = 50.0 + WidthGeometryScore(zone.WidthAu) + MidOrbitScore(zone.MidAu);
+        if (p.SpectralClass == SpectralClass.M && zone.MidAu < 0.2)
         {
             score -= 15;
             reasons.Add("Close-in M-dwarf HZ (tidal-locking / atmospheric-loss risk)");
@@ -167,6 +163,22 @@ public static class StarSystemHabitabilityExtensions
 
         reasons.Add($"HZ {zone.InnerAu:0.###}–{zone.OuterAu:0.###} AU ({zone.Convention})");
         return Math.Clamp(score, 0, 100);
+    }
+
+    static double WidthGeometryScore(double widthAu) =>
+        widthAu >= 0.5 ? 25 : widthAu >= 0.2 ? 10 : -10;
+
+    static double MidOrbitScore(double midAu)
+    {
+        if (midAu is >= 0.7 and <= 1.5)
+            return 20;
+        if (midAu is >= 0.5 and <= 2.0)
+            return 10;
+        if (midAu < 0.1)
+            return -25;
+        if (midAu < 0.25)
+            return -15;
+        return midAu > 5.0 ? -10 : 0;
     }
 
     static double ScoreEvolutionaryState(StellarParameterResolver.ResolvedStellarParameters p) =>

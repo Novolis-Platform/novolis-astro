@@ -121,31 +121,39 @@ public sealed class SystemProfileGenerator
         IReadOnlyList<SystemElement> elements,
         HabitabilityRating habitability)
     {
-        double Abundance(SystemElementKind kind) =>
-            elements.Where(e => e.Kind == kind).Sum(e => e.Abundance);
-
-        var rocky = Abundance(SystemElementKind.RockyWorld);
-        var ice = Abundance(SystemElementKind.IceWorld);
-        var gas = Abundance(SystemElementKind.GasGiant);
-        var belt = Abundance(SystemElementKind.AsteroidBelt);
-        var volatiles = Abundance(SystemElementKind.VolatileReservoir);
-
-        var mining = Clamp01(0.55 * belt + 0.45 * rocky);
-        var volatilePotential = Clamp01(0.40 * ice + 0.30 * gas + 0.45 * volatiles);
-        var industry = Clamp01(0.45 * rocky + 0.35 * gas + 0.15 * (habitability.Score / 100.0));
-
-        double agriculture;
-        if (habitability.Tier is HabitabilityTier.Excluded or HabitabilityTier.Hostile)
-        {
-            agriculture = 0;
-        }
-        else
-        {
-            var hzProxy = rocky * (habitability.Score / 100.0);
-            agriculture = Clamp01(hzProxy);
-        }
-
+        var abundances = ElementAbundances.From(elements);
+        var habitScore = habitability.Score / 100.0;
+        var mining = Clamp01(0.55 * abundances.Belt + 0.45 * abundances.Rocky);
+        var volatilePotential = Clamp01(0.40 * abundances.Ice + 0.30 * abundances.Gas + 0.45 * abundances.Volatiles);
+        var industry = Clamp01(0.45 * abundances.Rocky + 0.35 * abundances.Gas + 0.15 * habitScore);
+        var agriculture = AgriculturePotential(abundances.Rocky, habitability, habitScore);
         return new SystemEconomicPotential(mining, volatilePotential, agriculture, industry);
+    }
+
+    private static double AgriculturePotential(double rocky, HabitabilityRating habitability, double habitScore) =>
+        habitability.Tier is HabitabilityTier.Excluded or HabitabilityTier.Hostile
+            ? 0
+            : Clamp01(rocky * habitScore);
+
+    private readonly struct ElementAbundances(double rocky, double ice, double gas, double belt, double volatiles)
+    {
+        public double Rocky { get; } = rocky;
+        public double Ice { get; } = ice;
+        public double Gas { get; } = gas;
+        public double Belt { get; } = belt;
+        public double Volatiles { get; } = volatiles;
+
+        public static ElementAbundances From(IReadOnlyList<SystemElement> elements)
+        {
+            double Sum(SystemElementKind kind) =>
+                elements.Where(e => e.Kind == kind).Sum(e => e.Abundance);
+            return new ElementAbundances(
+                Sum(SystemElementKind.RockyWorld),
+                Sum(SystemElementKind.IceWorld),
+                Sum(SystemElementKind.GasGiant),
+                Sum(SystemElementKind.AsteroidBelt),
+                Sum(SystemElementKind.VolatileReservoir));
+        }
     }
 
     private static double Clamp01(double value) => Math.Clamp(value, 0.0, 1.0);
