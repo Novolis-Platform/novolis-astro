@@ -18,6 +18,12 @@ Refresh catalog packs after editing `data/*.json`:
 dotnet run -c Release --file tools/pregen-catalog.cs
 ```
 
+For a renderer, use `CatalogPacks.HygLocal1901Galactic`: it is generated from the same HYG input in light-year units, with Sol at `(0, 0, 0)` and the Cartesian axes aligned to the Galactic center and pole.
+
+For a larger directional field, use `CatalogPacks.HygCorewardSpinward150pc`. It contains the code-generated 150 pc coreward/spinward sector (`+X/+Y`) with unrestricted vertical `Z` coverage.
+
+For a larger complete local volume, use `CatalogPacks.HygFull500pc`. It contains the code-generated HYG v4.1-derived 500 pc Sol-centered volume in galactic Cartesian light-year coordinates and fully covers the cartography Sol-sector frame.
+
 ## Minimal route (pregenerated pack)
 
 ```csharp

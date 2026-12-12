@@ -29,12 +29,18 @@ var catalog = CatalogPacks.ToCatalog(CatalogPacks.NearSol100);
 |----------|----------|
 | `CatalogPacks.NearSol100` | 100 nearest systems (Johnston galactic XYZ, ly) |
 | `CatalogPacks.HygLocal1901` | Local HYG-style slice (~1901); XYZ converted pc→ly |
+| `CatalogPacks.HygLocal1901Galactic` | The same 1901 HYG rows, Sol-centered and rotated to galactic XYZ in ly |
+| `CatalogPacks.HygFull150pc` | 41,629 HYG v4.1 rows within 150 pc, in the full Sol-centered galactic volume |
+| `CatalogPacks.HygFull250pc` | 68,324 HYG v4.1 rows within 250 pc, in the full Sol-centered galactic volume |
+| `CatalogPacks.HygFull500pc` | 97,779 HYG v4.1 rows within 500 pc, in the full Sol-centered galactic volume |
+| `CatalogPacks.HygCorewardSpinward150pc` | 9,887 HYG v4.1 rows within 150 pc, in the coreward/spinward (`+X/+Y`) sector |
 
 ## API
 
 | Type | Role |
 |------|------|
-| `CatalogPacks` | `NearSol100`, `HygLocal1901` lists; `ToCatalog(pack)` → `StarCatalog` |
+| `CatalogPacks` | Generated `NearSol100`, `HygLocal1901`, `HygLocal1901Galactic`, `HygFull150pc`, `HygFull250pc`, `HygFull500pc`, and `HygCorewardSpinward150pc` lists; `ToCatalog(pack)` → `StarCatalog` |
+| `CatalogPackProvenance` | Source file, coordinate frame, Sol normalization, record count, and committed source SHA-256 for each generated pack |
 
 ## Refresh
 

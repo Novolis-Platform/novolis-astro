@@ -2,7 +2,7 @@
   <PropertyGroup>
     <PackageId>Novolis.Astro.Catalog.Data</PackageId>
     <IsPackable>true</IsPackable>
-    <Description>Pregenerated stellar catalog packs (Near-Sol, local HYG slice).</Description>
+    <Description>Pregenerated stellar catalog packs (Near-Sol, local HYG, full 150/250/500 pc galactic Cartesian, and directional views).</Description>
     <RootNamespace>Novolis.Astro.Catalog.Data</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>

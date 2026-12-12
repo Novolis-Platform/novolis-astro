@@ -14,7 +14,7 @@ public static partial class CatalogPacks
     public static IReadOnlyList<CelestialCatalogEntry> NearSol100Entries { get; } = CreateNearSol100Entries();
 
     /// <summary>Source and normalization facts for NearSol100.</summary>
-    public static CatalogPackProvenance NearSol100Provenance { get; } = new("NearSol100", "data/nearsol-100.json", "Johnston near-Sol (ly); vendored from nearsol-100.json", CelestialCartesianFrame.Galactic, "sol", 100, true);
+    public static CatalogPackProvenance NearSol100Provenance { get; } = new("NearSol100", "data/nearsol-100.json", "Johnston near-Sol (ly); vendored from nearsol-100.json", CelestialCartesianFrame.Galactic, "sol", 100, true) { SourceSha256 = "f23910df0cac5628befd9699e41730ebf6612556bd939d124376a8514fc2f8ec" };
 
     /// <summary>Generated compatibility pack for NearSol100.</summary>
     public static IReadOnlyList<StarSystem> NearSol100 { get; } = CatalogPackAccess.ToCatalog(NearSol100Entries).All;

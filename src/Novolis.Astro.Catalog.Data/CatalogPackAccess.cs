@@ -19,6 +19,11 @@ public static class CatalogPackAccess
         {
             CatalogPackId.NearSol100 => CatalogPacks.NearSol100Entries,
             CatalogPackId.HygLocal1901 => CatalogPacks.HygLocal1901Entries,
+            CatalogPackId.HygLocal1901Galactic => CatalogPacks.HygLocal1901GalacticEntries,
+            CatalogPackId.HygFull150pc => CatalogPacks.HygFull150pcEntries,
+            CatalogPackId.HygFull250pc => CatalogPacks.HygFull250pcEntries,
+            CatalogPackId.HygFull500pc => CatalogPacks.HygFull500pcEntries,
+            CatalogPackId.HygCorewardSpinward150pc => CatalogPacks.HygCorewardSpinward150pcEntries,
             _ => throw new ArgumentOutOfRangeException(nameof(pack), pack, "Unknown catalog pack."),
         };
 
@@ -28,6 +33,11 @@ public static class CatalogPackAccess
         {
             CatalogPackId.NearSol100 => CatalogPacks.NearSol100Provenance,
             CatalogPackId.HygLocal1901 => CatalogPacks.HygLocal1901Provenance,
+            CatalogPackId.HygLocal1901Galactic => CatalogPacks.HygLocal1901GalacticProvenance,
+            CatalogPackId.HygFull150pc => CatalogPacks.HygFull150pcProvenance,
+            CatalogPackId.HygFull250pc => CatalogPacks.HygFull250pcProvenance,
+            CatalogPackId.HygFull500pc => CatalogPacks.HygFull500pcProvenance,
+            CatalogPackId.HygCorewardSpinward150pc => CatalogPacks.HygCorewardSpinward150pcProvenance,
             _ => throw new ArgumentOutOfRangeException(nameof(pack), pack, "Unknown catalog pack."),
         };
 
@@ -45,6 +55,11 @@ public static class CatalogPackAccess
         {
             CatalogPackId.NearSol100 => "Novolis.Astro.Catalog.Data.Generated.NearSol100.ndjson",
             CatalogPackId.HygLocal1901 => "Novolis.Astro.Catalog.Data.Generated.HygLocal1901.ndjson",
+            CatalogPackId.HygLocal1901Galactic => "Novolis.Astro.Catalog.Data.Generated.HygLocal1901Galactic.ndjson",
+            CatalogPackId.HygFull150pc => "Novolis.Astro.Catalog.Data.Generated.HygFull150pc.ndjson",
+            CatalogPackId.HygFull250pc => "Novolis.Astro.Catalog.Data.Generated.HygFull250pc.ndjson",
+            CatalogPackId.HygFull500pc => "Novolis.Astro.Catalog.Data.Generated.HygFull500pc.ndjson",
+            CatalogPackId.HygCorewardSpinward150pc => "Novolis.Astro.Catalog.Data.Generated.HygCorewardSpinward150pc.ndjson",
             _ => throw new ArgumentOutOfRangeException(nameof(pack), pack, "Unknown catalog pack."),
         };
 

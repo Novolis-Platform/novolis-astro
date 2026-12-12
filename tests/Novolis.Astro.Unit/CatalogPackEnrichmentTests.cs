@@ -24,6 +24,8 @@ public sealed class CatalogPackEnrichmentTests
 
             await Assert.That(entries).Count().IsEqualTo(provenance.RecordCount);
             await Assert.That(provenance.IsSolNormalized).IsTrue();
+            await Assert.That(provenance.SourceSha256).IsNotNull();
+            await Assert.That(provenance.SourceSha256!.Length).IsEqualTo(64);
             await Assert.That(sol.SolRelativeCartesian.X).IsEqualTo(0d);
             await Assert.That(sol.SolRelativeCartesian.Y).IsEqualTo(0d);
             await Assert.That(sol.SolRelativeCartesian.Z).IsEqualTo(0d);
@@ -38,6 +40,27 @@ public sealed class CatalogPackEnrichmentTests
             .IsEqualTo(CelestialCartesianFrame.Galactic);
         await Assert.That(CatalogPacks.HygLocal1901Provenance.CartesianFrame)
             .IsEqualTo(CelestialCartesianFrame.EquatorialJ2000);
+        await Assert.That(CatalogPacks.HygLocal1901GalacticProvenance.CartesianFrame)
+            .IsEqualTo(CelestialCartesianFrame.Galactic);
+        await Assert.That(CatalogPacks.HygCorewardSpinward150pcProvenance.CartesianFrame)
+            .IsEqualTo(CelestialCartesianFrame.Galactic);
+
+        var equatorial = CatalogPacks.HygLocal1901Entries
+            .Single(entry => entry.Id == "70666");
+        var galactic = CatalogPacks.HygLocal1901GalacticEntries
+            .Single(entry => entry.Id == "70666");
+        await Assert.That(galactic.SolRelativeCartesian.DistanceFromOrigin)
+            .IsEqualTo(equatorial.SolRelativeCartesian.DistanceFromOrigin)
+            .Within(1e-8);
+        await Assert.That(galactic.SolRelativeCartesian.X)
+            .IsEqualTo(2.9309090454289422d)
+            .Within(1e-10);
+        await Assert.That(galactic.SolRelativeCartesian.Y)
+            .IsEqualTo(-3.0414362824038044d)
+            .Within(1e-10);
+        await Assert.That(galactic.SolRelativeCartesian.Z)
+            .IsEqualTo(-0.14210783111293201d)
+            .Within(1e-10);
     }
 
     [Test]

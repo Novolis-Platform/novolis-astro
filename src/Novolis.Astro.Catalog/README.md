@@ -42,7 +42,7 @@ var near = catalog.NeighborsWithin(new StarCoords(0, 0, 0), radiusLy: 12);
 
 | Package | When to use |
 |---------|-------------|
-| `Novolis.Astro.Catalog.Data` | Pregenerated `NearSol100`, `HygLocal1901` packs |
+| `Novolis.Astro.Catalog.Data` | Pregenerated `NearSol100`, local HYG packs, galactic-frame coordinates, and the 150 pc coreward/spinward pack |
 | `Novolis.Astro.Routing` | Build hop graphs from catalog systems |
 | `Novolis.Astro.Overlay` | Alias bindings validated against catalog ids |
 

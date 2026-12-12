@@ -14,7 +14,7 @@
 
 ## Catalog data
 
-`Novolis.Astro.Catalog` is the store/query/import layer. `Novolis.Astro.Catalog.Data` ships frozen packs (`NearSol100`, `HygLocal1901`) as committed `*.g.cs` (refresh via `tools/pregen-catalog.cs`).
+`Novolis.Astro.Catalog` is the store/query/import layer. `Novolis.Astro.Catalog.Data` ships frozen packs (`NearSol100`, `HygLocal1901`, the code-generated `HygLocal1901Galactic` view, `HygFull150pc`, `HygFull250pc`, `HygFull500pc`, and `HygCorewardSpinward150pc`) as committed `*.g.cs` (refresh via `tools/pregen-catalog.cs`). The galactic view keeps Sol at the origin and uses +X toward the Galactic center, +Y toward galactic longitude 90°/the direction of Galactic rotation, and +Z toward the North Galactic Pole. The full packs contain HYG v4.1-derived rows within 150 pc, 250 pc, and 500 pc respectively; the directional pack contains rows within 150 pc where both X and Y are non-negative.
 
 ## Habitability
 
